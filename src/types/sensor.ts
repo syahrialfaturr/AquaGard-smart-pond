@@ -47,11 +47,12 @@ export interface WaterQualitySnapshot {
   temperature: number;
   tds: number;
   turbidity: number;
+  feedStockPct: number;
   lastUpdated: string;
   overallStatus: WaterStatusLevel;
   statusHeadline: string;
   statusDescription: string;
-  isSimulated: true;
+  isSimulated: boolean;
 }
 
 export interface PondAlert {

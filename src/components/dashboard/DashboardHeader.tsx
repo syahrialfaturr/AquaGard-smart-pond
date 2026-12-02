@@ -6,10 +6,13 @@ import { Palette } from '@/constants/colors';
 import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
 import { getTimeGreeting } from '@/services/mockService';
 
+import { Esp32ConnectionStatus, MqttConnectionState } from '@/types/device';
+
 interface DashboardHeaderProps {
   userName: string;
   pondName: string;
-  esp32Status: string;
+  esp32Status: Esp32ConnectionStatus;
+  mqttState?: MqttConnectionState;
   unreadCount: number;
   onPressNotifications: () => void;
 }
@@ -18,10 +21,17 @@ export function DashboardHeader({
   userName,
   pondName,
   esp32Status,
+  mqttState = 'Disconnected',
   unreadCount,
   onPressNotifications,
 }: DashboardHeaderProps) {
   const greeting = getTimeGreeting();
+  const statusDotColor =
+    esp32Status === 'Online'
+      ? Palette.successGreen
+      : esp32Status === 'Connecting'
+        ? Palette.warningAmber
+        : Palette.dangerRed;
 
   return (
     <View style={styles.container}>
@@ -58,11 +68,11 @@ export function DashboardHeader({
 
       <View style={styles.deviceStrip}>
         <View style={styles.espPill}>
-          <View style={styles.onlineDot} />
+          <View style={[styles.onlineDot, { backgroundColor: statusDotColor }]} />
           <Cpu size={13} color={Palette.secondaryBlue} strokeWidth={2.1} />
           <Text style={styles.espText}>ESP32 DevKit V1 · {esp32Status}</Text>
         </View>
-        <Text style={styles.modeTag}>Phase 1 Mock</Text>
+        <Text style={styles.modeTag}>MQTT: {mqttState}</Text>
       </View>
     </View>
   );

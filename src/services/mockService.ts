@@ -69,24 +69,31 @@ export function getOverallWaterStatus(
   return 'OPTIMAL';
 }
 
-export function buildWaterQualitySnapshot(
-  scenario: SimulationScenario,
-  thresholds: SensorThresholds,
-  lastUpdated: string
-): {
+export function buildLiveWaterQualitySnapshot(input: {
+  temperature: number;
+  tds: number;
+  turbidity: number;
+  feedStockPct: number;
+  thresholds: SensorThresholds;
+  lastUpdated: string;
+  isSimulated?: boolean;
+}): {
   snapshot: WaterQualitySnapshot;
   readings: SensorReading[];
 } {
-  const telemetry = SCENARIO_TELEMETRY[scenario];
-  const tempStatus = evaluateTemperatureStatus(
-    telemetry.temperature,
-    thresholds
-  );
-  const tdsStatus = evaluateUpperBoundStatus(telemetry.tds, thresholds.maxTds);
-  const turbidityStatus = evaluateUpperBoundStatus(
-    telemetry.turbidity,
-    thresholds.maxTurbidity
-  );
+  const {
+    temperature,
+    tds,
+    turbidity,
+    feedStockPct,
+    thresholds,
+    lastUpdated,
+    isSimulated = false,
+  } = input;
+
+  const tempStatus = evaluateTemperatureStatus(temperature, thresholds);
+  const tdsStatus = evaluateUpperBoundStatus(tds, thresholds.maxTds);
+  const turbidityStatus = evaluateUpperBoundStatus(turbidity, thresholds.maxTurbidity);
 
   const overallStatus = getOverallWaterStatus([
     tempStatus,
@@ -112,45 +119,66 @@ export function buildWaterQualitySnapshot(
     {
       key: 'temperature',
       ...SENSOR_METADATA.temperature,
-      value: telemetry.temperature,
+      value: temperature,
       status: tempStatus,
-      trendText: telemetry.trendTemp,
-      trendDirection: scenario === 'optimal' ? 'stable' : 'up',
+      trendText: isSimulated ? 'Simulated' : 'Live DS18B20',
+      trendDirection: 'stable',
       safeRangeLabel: `${thresholds.minTemperature.toFixed(1)} – ${thresholds.maxTemperature.toFixed(1)} °C`,
     },
     {
       key: 'tds',
       ...SENSOR_METADATA.tds,
-      value: telemetry.tds,
+      value: tds,
       status: tdsStatus,
-      trendText: telemetry.trendTds,
-      trendDirection: scenario === 'optimal' ? 'stable' : 'up',
+      trendText: isSimulated ? 'Simulated' : 'Live TDS probe',
+      trendDirection: 'stable',
       safeRangeLabel: `≤ ${thresholds.maxTds} ppm`,
     },
     {
       key: 'turbidity',
       ...SENSOR_METADATA.turbidity,
-      value: telemetry.turbidity,
+      value: turbidity,
       status: turbidityStatus,
-      trendText: telemetry.trendTurbidity,
-      trendDirection: scenario === 'optimal' ? 'down' : 'up',
+      trendText: isSimulated ? 'Simulated' : 'Live NTU probe',
+      trendDirection: 'stable',
       safeRangeLabel: `≤ ${thresholds.maxTurbidity} NTU`,
     },
   ];
 
   return {
     snapshot: {
-      temperature: telemetry.temperature,
-      tds: telemetry.tds,
-      turbidity: telemetry.turbidity,
+      temperature,
+      tds,
+      turbidity,
+      feedStockPct,
       lastUpdated,
       overallStatus,
       statusHeadline,
       statusDescription,
-      isSimulated: true,
+      isSimulated,
     },
     readings,
   };
+}
+
+export function buildWaterQualitySnapshot(
+  scenario: SimulationScenario,
+  thresholds: SensorThresholds,
+  lastUpdated: string
+): {
+  snapshot: WaterQualitySnapshot;
+  readings: SensorReading[];
+} {
+  const telemetry = SCENARIO_TELEMETRY[scenario];
+  return buildLiveWaterQualitySnapshot({
+    temperature: telemetry.temperature,
+    tds: telemetry.tds,
+    turbidity: telemetry.turbidity,
+    feedStockPct: 78,
+    thresholds,
+    lastUpdated,
+    isSimulated: true,
+  });
 }
 
 export function evaluateSafetyInterlock(

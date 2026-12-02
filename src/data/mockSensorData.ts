@@ -19,18 +19,20 @@ export const DEFAULT_POND_PROFILE: PondProfile = {
 };
 
 export const DEFAULT_DEVICE_CONFIG: DeviceConfig = {
-  deviceId: 'AG-ESP32-V1-0042',
-  firmwareLabel: 'Phase 1 UI · Local Simulation',
-  connectionMode: 'Simulated Local Mode',
-  esp32Status: 'Simulated Online',
-  lastSync: 'Just now (Simulated)',
+  deviceId: process.env.EXPO_PUBLIC_DEVICE_ID?.trim() || 'AG-ESP32-V1-0042',
+  firmwareLabel: 'ESP32 MQTT + Supabase Live',
+  connectionMode: 'Offline',
+  esp32Status: 'Connecting',
+  mqttState: 'Disconnected',
+  lastSync: 'Waiting for telemetry...',
   inputHardware: [
     'ESP32 DevKit V1',
     'DS18B20 Waterproof Temperature Sensor',
     'TDS Sensor V1.0',
     'Turbidity Sensor',
+    'Ultrasonic HC-SR04 (Feed Stock)',
   ],
-  outputHardware: ['MG996R Servo Motor', 'OLED 0.96 Inch I2C'],
+  outputHardware: ['MG996R Servo Motor', 'OLED 0.96 Inch I2C', 'Active Buzzer 5V'],
 };
 
 export const DEFAULT_THRESHOLDS: SensorThresholds = {

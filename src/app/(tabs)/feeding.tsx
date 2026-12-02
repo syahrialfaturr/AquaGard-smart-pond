@@ -2,13 +2,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   CalendarClock,
   CheckCircle2,
+  Package,
   Plus,
   ShieldAlert,
   ShieldCheck,
   Zap,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { SectionHeader } from '@/components/common/SectionHeader';
@@ -16,16 +17,23 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { ManualFeedModal } from '@/components/feeding/ManualFeedModal';
 import { ScheduleCard } from '@/components/feeding/ScheduleCard';
 import { ScheduleFormModal } from '@/components/feeding/ScheduleFormModal';
-import { Palette } from '@/constants/colors';
+import { Palette, StatusColors } from '@/constants/colors';
 import { CardShadow, ElevatedShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { useAquaGuardContext } from '@/context/AquaGuardContext';
 import { useFeeding } from '@/hooks/useFeeding';
 import { useWaterQuality } from '@/hooks/useWaterQuality';
 import { FeedingSchedule, PortionSize } from '@/types/feeding';
 
 const PORTIONS: PortionSize[] = ['Small', 'Medium', 'Large'];
+const PORTION_LABELS: Record<PortionSize, string> = {
+  Small: 'Kecil',
+  Medium: 'Sedang',
+  Large: 'Besar',
+};
 
 export default function FeedingControlScreen() {
-  const { scenario } = useWaterQuality('24h');
+  const { setInterlockEnabled, deviceConfig } = useAquaGuardContext();
+  const { snapshot } = useWaterQuality('24h');
   const {
     interlockStatus,
     schedules,
@@ -104,6 +112,9 @@ export default function FeedingControlScreen() {
   };
 
   const blocked = interlockStatus.enabled && !interlockStatus.permitted;
+  const stockPct = Math.max(0, Math.min(100, Math.round(snapshot.feedStockPct)));
+  const stockStatus =
+    stockPct < 15 ? 'DANGER' : stockPct <= 30 ? 'WARNING' : 'OPTIMAL';
 
   return (
     <ScreenContainer>
@@ -118,13 +129,69 @@ export default function FeedingControlScreen() {
             />
           </View>
           <View style={styles.titleCol}>
-            <Text style={styles.title}>Feeding Control</Text>
+            <Text style={styles.title}>Kontrol Pakan & Otomasi</Text>
             <Text style={styles.subtitle}>
-              Smart feeder schedule & Safety Interlock
+              Jadwal harian, stok pakan & Auto-Hold Feeding
             </Text>
           </View>
         </View>
-        <StatusBadge label="MG996R MOCK" variant="SIMULATED" compact />
+        <StatusBadge
+          label={deviceConfig.esp32Status.toUpperCase()}
+          variant={deviceConfig.esp32Status === 'Online' ? 'OPTIMAL' : 'NEUTRAL'}
+          compact
+          showDot
+        />
+      </View>
+
+      {/* Feed Stock Card (HC-SR04 Ultrasonic) */}
+      <View style={styles.stockCard}>
+        <View style={styles.stockTop}>
+          <View style={styles.stockLeft}>
+            <View
+              style={[
+                styles.stockIconBox,
+                {
+                  backgroundColor:
+                    stockStatus === 'OPTIMAL'
+                      ? Palette.lightCyan
+                      : StatusColors[stockStatus].bg,
+                },
+              ]}>
+              <Package
+                size={20}
+                color={
+                  stockStatus === 'OPTIMAL'
+                    ? Palette.secondaryBlue
+                    : StatusColors[stockStatus].color
+                }
+                strokeWidth={2.2}
+              />
+            </View>
+            <View>
+              <Text style={styles.stockTitle}>Sisa Pakan Tabung (HC-SR04)</Text>
+              <Text style={styles.stockSub}>
+                {stockPct < 15
+                  ? 'Stok menipis (<15%), segera isi ulang tabung'
+                  : 'Kapasitas dispenser dalam kondisi aman'}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.stockValue}>{stockPct}%</Text>
+        </View>
+        <View style={styles.stockBarTrack}>
+          <View
+            style={[
+              styles.stockBarFill,
+              {
+                width: `${stockPct}%`,
+                backgroundColor:
+                  stockStatus === 'OPTIMAL'
+                    ? Palette.electricCyan
+                    : StatusColors[stockStatus].color,
+              },
+            ]}
+          />
+        </View>
       </View>
 
       {/* Manual Feeding Hero Card */}
@@ -135,18 +202,18 @@ export default function FeedingControlScreen() {
         style={styles.manualCard}>
         <View style={styles.manualTop}>
           <View>
-            <Text style={styles.manualEyebrow}>MANUAL FEEDING</Text>
-            <Text style={styles.manualTitle}>Instant Ration Dispatch</Text>
+            <Text style={styles.manualEyebrow}>PAKAN MANUAL</Text>
+            <Text style={styles.manualTitle}>Tebar Pakan Seketika</Text>
           </View>
           <StatusBadge
-            label={blocked ? 'INTERLOCK ARMED' : 'READY (SIMULATED)'}
+            label={blocked ? 'TERTUNDA AIR BAHAYA' : 'SIAP'}
             variant={blocked ? 'DANGER' : 'INFO'}
             compact
           />
         </View>
 
         <Text style={styles.manualDesc}>
-          Select a portion size to simulate a manual feed request through the Safety Interlock check.
+          Pilih ukuran porsi lalu tekan tombol untuk mengirim perintah tebar pakan ke servo MG996R melalui MQTT.
         </Text>
 
         <View style={styles.portionChipsRow}>
@@ -165,7 +232,7 @@ export default function FeedingControlScreen() {
                     styles.portionChipText,
                     active && styles.portionChipTextActive,
                   ]}>
-                  {p}
+                  {PORTION_LABELS[p]}
                 </Text>
               </Pressable>
             );
@@ -179,11 +246,11 @@ export default function FeedingControlScreen() {
             pressed && styles.feedNowPressed,
           ]}>
           <Zap size={19} color={Palette.primaryNavy} strokeWidth={2.4} />
-          <Text style={styles.feedNowText}>FEED NOW</Text>
+          <Text style={styles.feedNowText}>Beri Pakan Sekarang</Text>
         </Pressable>
 
         <Text style={styles.hardwareNote}>
-          Simulation only · Does not activate physical MG996R servo in Phase 1
+          Terhubung dengan Auto-Hold Feeding dan pencatatan riwayat Supabase
         </Text>
       </LinearGradient>
 
@@ -197,23 +264,33 @@ export default function FeedingControlScreen() {
               <ShieldCheck size={20} color={Palette.successGreen} />
             )}
             <View style={styles.interlockTitleCol}>
-              <Text style={styles.interlockTitle}>Safety Interlock Workflow</Text>
+              <Text style={styles.interlockTitle}>Auto-Hold Feeding</Text>
               <Text style={styles.interlockSub}>
-                Current pond scenario: {scenario.toUpperCase()}
+                Status air saat ini: {snapshot.overallStatus}
               </Text>
             </View>
           </View>
+          <Switch
+            value={interlockStatus.enabled}
+            onValueChange={setInterlockEnabled}
+            trackColor={{ false: '#CBD5E1', true: Palette.electricCyan }}
+            thumbColor={Palette.surface}
+            accessibilityLabel="Saklar utama Auto-Hold Feeding"
+          />
+        </View>
+
+        <Text style={styles.interlockReason}>{interlockStatus.reason}</Text>
+
+        <View style={styles.interlockFooterRow}>
           <Pressable
             onPress={handleSimulateDueCheck}
             style={({ pressed }) => [
               styles.testBtn,
               pressed && styles.pressed,
             ]}>
-            <Text style={styles.testBtnText}>Simulate Due Check</Text>
+            <Text style={styles.testBtnText}>Uji Cek Interlock</Text>
           </Pressable>
         </View>
-
-        <Text style={styles.interlockReason}>{interlockStatus.reason}</Text>
 
         {interlockTestResult ? (
           <View
@@ -274,39 +351,49 @@ export default function FeedingControlScreen() {
       {/* Feeding History Section */}
       <View>
         <SectionHeader
-          title="Feeding History"
-          subtitle="Recent simulated execution & interlock logs"
+          title="Riwayat Pakan & Penundaan"
+          subtitle="Eksekusi otomatis, manual & penundaan akibat air bahaya"
           rightElement={
-            <StatusBadge label={`${history.length} LOGS`} variant="NEUTRAL" compact />
+            <StatusBadge label={`${history.length} LOG`} variant="NEUTRAL" compact />
           }
         />
 
-        <View style={styles.listGap}>
-          {history.map((item) => (
-            <View key={item.id} style={styles.historyCard}>
-              <View style={styles.historyTop}>
-                <View>
-                  <Text style={styles.historyTime}>{item.executedAt}</Text>
-                  <Text style={styles.historyMeta}>
-                    {item.type} · Portion: {item.portion}
-                  </Text>
+        {history.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <CalendarClock size={28} color={Palette.mutedText} />
+            <Text style={styles.emptyTitle}>Belum Ada Riwayat Pakan</Text>
+            <Text style={styles.emptyDesc}>
+              Riwayat tebar pakan dan penundaan otomatis akan tercatat di sini.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.listGap}>
+            {history.map((item) => (
+              <View key={item.id} style={styles.historyCard}>
+                <View style={styles.historyTop}>
+                  <View>
+                    <Text style={styles.historyTime}>{item.executedAt}</Text>
+                    <Text style={styles.historyMeta}>
+                      {item.type} · Porsi: {PORTION_LABELS[item.portion]}
+                    </Text>
+                  </View>
+                  <StatusBadge
+                    label={item.status}
+                    variant={
+                      item.status === 'Delayed (Interlock)'
+                        ? 'DANGER'
+                        : item.status === 'Cancelled'
+                          ? 'NEUTRAL'
+                          : 'OPTIMAL'
+                    }
+                    compact
+                  />
                 </View>
-                <StatusBadge
-                  label={item.status}
-                  variant={
-                    item.status === 'Delayed (Interlock)'
-                      ? 'DANGER'
-                      : item.status === 'Cancelled'
-                        ? 'NEUTRAL'
-                        : 'OPTIMAL'
-                  }
-                  compact
-                />
+                <Text style={styles.historyNote}>{item.note}</Text>
               </View>
-              <Text style={styles.historyNote}>{item.note}</Text>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
       </View>
 
       <ManualFeedModal
@@ -362,6 +449,63 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: FontFamily.regular,
     color: Palette.secondaryText,
+  },
+  stockCard: {
+    backgroundColor: Palette.surface,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    padding: Spacing.lg,
+    gap: 10,
+    ...CardShadow,
+  },
+  stockTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  stockLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  stockIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stockTitle: {
+    fontSize: 14,
+    fontFamily: FontFamily.semiBold,
+    color: Palette.primaryText,
+  },
+  stockSub: {
+    fontSize: 11,
+    fontFamily: FontFamily.regular,
+    color: Palette.secondaryText,
+  },
+  stockValue: {
+    fontSize: 22,
+    fontFamily: FontFamily.bold,
+    color: Palette.primaryText,
+  },
+  stockBarTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Palette.borderSubtle,
+    overflow: 'hidden',
+  },
+  stockBarFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  interlockFooterRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
   },
   manualCard: {
     borderRadius: Radii.xl,

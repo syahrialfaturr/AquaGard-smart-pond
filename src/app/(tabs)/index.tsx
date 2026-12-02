@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 
 import { NotificationsModal } from '@/components/common/NotificationsModal';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { SimulatedDataBanner } from '@/components/common/SimulatedDataBanner';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { FeedingOverviewCard } from '@/components/dashboard/FeedingOverviewCard';
 import { QuickActionsRow } from '@/components/dashboard/QuickActionsRow';
@@ -21,8 +20,6 @@ export default function DashboardScreen() {
   const {
     snapshot,
     readings,
-    scenario,
-    setScenario,
     refreshTelemetry,
     isRefreshing,
     alerts,
@@ -45,6 +42,7 @@ export default function DashboardScreen() {
         userName={userProfile.name}
         pondName={pondProfile.pondName}
         esp32Status={deviceConfig.esp32Status}
+        mqttState={deviceConfig.mqttState}
         unreadCount={unreadAlertCount}
         onPressNotifications={() => setNotificationsOpen(true)}
       />
@@ -55,20 +53,17 @@ export default function DashboardScreen() {
         onRefresh={refreshTelemetry}
       />
 
-      <SimulatedDataBanner
-        scenario={scenario}
-        onChangeScenario={setScenario}
-        compact
-      />
-
       <SensorOverviewSection
         readings={readings}
+        feedStockPct={snapshot.feedStockPct}
+        isLive={deviceConfig.esp32Status === 'Online'}
         onPressSensor={(sensorKey) =>
           router.push({
             pathname: '/(tabs)/water-quality',
             params: { focus: sensorKey },
           })
         }
+        onPressFeedStock={() => router.push('/(tabs)/feeding')}
       />
 
       <QuickActionsRow

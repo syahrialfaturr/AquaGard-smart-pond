@@ -28,6 +28,12 @@ interface ManualFeedModalProps {
 
 const PORTIONS: PortionSize[] = ['Small', 'Medium', 'Large'];
 
+const PORTION_LABELS: Record<PortionSize, string> = {
+  Small: 'Kecil',
+  Medium: 'Sedang',
+  Large: 'Besar',
+};
+
 export function ManualFeedModal({
   visible,
   initialPortion = 'Medium',
@@ -91,8 +97,8 @@ function ManualFeedContent({
             <Zap size={20} color={Palette.primaryNavy} strokeWidth={2.2} />
           </View>
           <View style={styles.headerText}>
-            <Text style={styles.title}>Manual Feeding Simulation</Text>
-            <Text style={styles.subtitle}>Target: MG996R Servo (Mock)</Text>
+            <Text style={styles.title}>Konfirmasi Beri Pakan</Text>
+            <Text style={styles.subtitle}>Target: Servo MG996R (ESP32 MQTT)</Text>
           </View>
           <Pressable onPress={onClose} hitSlop={10}>
             <X size={20} color={Palette.secondaryText} />
@@ -101,7 +107,7 @@ function ManualFeedContent({
 
         {phase === 'confirm' ? (
           <>
-            <Text style={styles.sectionLabel}>Selected Portion</Text>
+            <Text style={styles.sectionLabel}>Pilih Ukuran Porsi</Text>
             <View style={styles.portionRow}>
               {PORTIONS.map((portion) => {
                 const active = selectedPortion === portion;
@@ -118,7 +124,7 @@ function ManualFeedContent({
                         styles.portionText,
                         active && styles.portionTextActive,
                       ]}>
-                      {portion}
+                      {PORTION_LABELS[portion]}
                     </Text>
                   </Pressable>
                 );
@@ -134,10 +140,10 @@ function ManualFeedContent({
               ]}>
               <View style={styles.interlockTop}>
                 <Text style={styles.interlockTitle}>
-                  Safety Interlock Pre-Check
+                  Pengecekan Auto-Hold Feeding
                 </Text>
                 <StatusBadge
-                  label={blockedByInterlock ? 'BLOCKED' : 'PERMITTED'}
+                  label={blockedByInterlock ? 'DITUNDA' : 'AMAN'}
                   variant={blockedByInterlock ? 'DANGER' : 'OPTIMAL'}
                   compact
                 />
@@ -146,7 +152,7 @@ function ManualFeedContent({
             </View>
 
             <Text style={styles.disclaimer}>
-              Phase 1 Simulation: Confirming updates local feeding history only and does not actuate a physical servo motor.
+              Konfirmasi akan mengirim perintah FEED_NOW via MQTT ke ESP32 dan mencatat riwayat ke Supabase.
             </Text>
 
             <View style={styles.actions}>

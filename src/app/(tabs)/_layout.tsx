@@ -13,31 +13,39 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Dashboard',
-        }}
-      />
-      <Tabs.Screen
-        name="water-quality"
-        options={{
-          title: 'Water Quality',
+          title: 'Beranda',
         }}
       />
       <Tabs.Screen
         name="feeding"
         options={{
-          title: 'Feeding Control',
+          title: 'Pakan',
         }}
       />
       <Tabs.Screen
-        name="analytics"
+        name="manager"
         options={{
-          title: 'Analytics',
+          title: 'Kolam',
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: 'Pengaturan',
+        }}
+      />
+      <Tabs.Screen
+        name="water-quality"
+        options={{
+          href: null,
+          title: 'Kualitas Air',
+        }}
+      />
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          href: null,
+          title: 'Analitik',
         }}
       />
     </Tabs>

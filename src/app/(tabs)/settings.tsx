@@ -14,7 +14,6 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import {
   AboutAquaGuardModal,
@@ -23,14 +22,7 @@ import {
 } from '@/components/settings/SettingsModals';
 import { Palette } from '@/constants/colors';
 import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
-import { useAquaGuardContext } from '@/context/AquaGuardContext';
-import { SimulationScenario } from '@/types/sensor';
-
-const SCENARIO_OPTIONS: { value: SimulationScenario; label: string }[] = [
-  { value: 'optimal', label: 'Optimal' },
-  { value: 'warning', label: 'Warning' },
-  { value: 'danger', label: 'Danger' },
-];
+import { FISH_PRESETS, useAquaGuardContext } from '@/context/AquaGuardContext';
 
 export default function SettingsScreen() {
   const {
@@ -45,8 +37,9 @@ export default function SettingsScreen() {
     updateThresholds,
     interlockEnabled,
     setInterlockEnabled,
-    scenario,
-    setScenario,
+    presetMode,
+    applyFishPreset,
+    reconnectMqtt,
   } = useAquaGuardContext();
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -106,20 +99,76 @@ export default function SettingsScreen() {
           />
           <View style={styles.divider} />
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Connection Status</Text>
-            <StatusBadge label={deviceConfig.esp32Status} variant="SIMULATED" compact showDot />
+            <Text style={styles.rowLabel}>Status ESP32 & MQTT</Text>
+            <StatusBadge
+              label={`${deviceConfig.esp32Status} · ${deviceConfig.mqttState}`}
+              variant={deviceConfig.esp32Status === 'Online' ? 'OPTIMAL' : 'NEUTRAL'}
+              compact
+              showDot
+            />
           </View>
           <View style={styles.divider} />
           <SettingRow label="Last Synchronization" value={deviceConfig.lastSync} />
           <View style={styles.divider} />
 
           <View style={styles.subBlock}>
-            <Text style={styles.subBlockTitle}>Simulated Pond Scenario</Text>
-            <SegmentedControl
-              options={SCENARIO_OPTIONS}
-              value={scenario}
-              onChange={setScenario}
-            />
+            <Text style={styles.subBlockTitle}>1-Klik Preset Ikan (Sync MQTT)</Text>
+            <View style={{ gap: 8 }}>
+              {FISH_PRESETS.map((preset) => {
+                const active = presetMode === preset.mode;
+                return (
+                  <Pressable
+                    key={preset.mode}
+                    onPress={() => applyFishPreset(preset.mode)}
+                    style={{
+                      padding: 12,
+                      borderRadius: Radii.md,
+                      borderWidth: 1,
+                      borderColor: active ? Palette.electricCyan : Palette.border,
+                      backgroundColor: active ? Palette.lightCyan : Palette.surfaceElevated,
+                      minHeight: 44,
+                    }}>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontFamily: FontFamily.semiBold,
+                        color: Palette.primaryNavy,
+                      }}>
+                      {preset.label}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontFamily: FontFamily.regular,
+                        color: Palette.secondaryText,
+                        marginTop: 2,
+                      }}>
+                      {preset.subtitle}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Pressable
+              onPress={reconnectMqtt}
+              style={{
+                marginTop: 8,
+                minHeight: 40,
+                borderRadius: Radii.md,
+                borderWidth: 1,
+                borderColor: Palette.border,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontFamily: FontFamily.semiBold,
+                  color: Palette.secondaryBlue,
+                }}>
+                Reconnect MQTT Broker
+              </Text>
+            </Pressable>
           </View>
 
           <View style={styles.divider} />

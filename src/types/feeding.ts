@@ -3,6 +3,7 @@ export type PortionSize = 'Small' | 'Medium' | 'Large';
 export type FeedingType = 'Scheduled' | 'Manual' | 'Interlock Check';
 
 export type FeedingResultStatus =
+  | 'Executed'
   | 'Simulated'
   | 'Delayed (Interlock)'
   | 'Cancelled';

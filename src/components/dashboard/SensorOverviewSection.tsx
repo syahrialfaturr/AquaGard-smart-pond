@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Droplets,
+  Package,
   Thermometer,
   TrendingDown,
   TrendingUp,
@@ -18,7 +19,10 @@ import { SensorKey, SensorReading } from '@/types/sensor';
 
 interface SensorOverviewSectionProps {
   readings: SensorReading[];
+  feedStockPct?: number;
+  isLive?: boolean;
   onPressSensor: (key: SensorKey) => void;
+  onPressFeedStock?: () => void;
 }
 
 const SENSOR_ICONS: Record<
@@ -32,14 +36,27 @@ const SENSOR_ICONS: Record<
 
 export function SensorOverviewSection({
   readings,
+  feedStockPct = 0,
+  isLive = true,
   onPressSensor,
+  onPressFeedStock,
 }: SensorOverviewSectionProps) {
+  const clampedStock = Math.max(0, Math.min(100, Math.round(feedStockPct)));
+  const stockStatus =
+    clampedStock <= 15 ? 'DANGER' : clampedStock <= 30 ? 'WARNING' : 'OPTIMAL';
+
   return (
     <View>
       <SectionHeader
         title="Sensor Overview"
-        subtitle="Simulated DS18B20, TDS V1.0 & Turbidity probes"
-        rightElement={<StatusBadge label="3 ACTIVE" variant="SIMULATED" compact />}
+        subtitle="DS18B20, TDS V1.0, Turbidity & HC-SR04 Feed Stock"
+        rightElement={
+          <StatusBadge
+            label={isLive ? '4 ACTIVE' : 'WAITING'}
+            variant={isLive ? 'INFO' : 'NEUTRAL'}
+            compact
+          />
+        }
       />
 
       <View style={styles.list}>
@@ -120,6 +137,74 @@ export function SensorOverviewSection({
             </Pressable>
           );
         })}
+
+        {/* Feed Stock Card (HC-SR04 Ultrasonic) */}
+        <Pressable
+          onPress={onPressFeedStock}
+          style={({ pressed }) => [
+            styles.card,
+            pressed && styles.cardPressed,
+          ]}>
+          <View style={styles.leftCol}>
+            <View
+              style={[
+                styles.iconBox,
+                {
+                  backgroundColor:
+                    stockStatus === 'OPTIMAL'
+                      ? Palette.lightCyan
+                      : StatusColors[stockStatus].bg,
+                },
+              ]}>
+              <Package
+                size={22}
+                color={
+                  stockStatus === 'OPTIMAL'
+                    ? Palette.secondaryBlue
+                    : StatusColors[stockStatus].color
+                }
+                strokeWidth={2.1}
+              />
+            </View>
+
+            <View style={styles.metaCol}>
+              <Text style={styles.sensorName}>Feed Stock</Text>
+              <Text style={styles.sensorModel} numberOfLines={1}>
+                Ultrasonic HC-SR04 Dispenser
+              </Text>
+              <View style={styles.stockTrack}>
+                <View
+                  style={[
+                    styles.stockFill,
+                    {
+                      width: `${clampedStock}%`,
+                      backgroundColor:
+                        stockStatus === 'OPTIMAL'
+                          ? Palette.electricCyan
+                          : StatusColors[stockStatus].color,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.rightCol}>
+            <View style={styles.valueRow}>
+              <Text style={styles.valueText}>{clampedStock}</Text>
+              <Text style={styles.unitText}>%</Text>
+            </View>
+            <View style={styles.badgeRow}>
+              <StatusBadge
+                label={stockStatus}
+                variant={stockStatus}
+                compact
+                showDot
+              />
+              <ChevronRight size={15} color={Palette.mutedText} />
+            </View>
+          </View>
+        </Pressable>
       </View>
     </View>
   );
@@ -210,5 +295,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+  },
+  stockTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Palette.borderSubtle,
+    overflow: 'hidden',
+    marginTop: 5,
+  },
+  stockFill: {
+    height: '100%',
+    borderRadius: 3,
   },
 });

@@ -54,7 +54,9 @@ export function WaterStatusHeroCard({
               </Text>
             </View>
             <View style={styles.simTag}>
-              <Text style={styles.simTagText}>SIMULATED</Text>
+              <Text style={styles.simTagText}>
+                {snapshot.isSimulated ? 'SIMULATED' : 'LIVE TELEMETRY'}
+              </Text>
             </View>
           </View>
         </View>

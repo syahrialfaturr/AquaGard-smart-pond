@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import {
-  BarChart3,
   CalendarClock,
-  Droplets,
+  ClipboardList,
   LayoutDashboard,
   Settings,
 } from 'lucide-react-native';
@@ -24,11 +23,10 @@ const TAB_CONFIG: Record<
     Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   }
 > = {
-  index: { label: 'Dashboard', Icon: LayoutDashboard },
-  'water-quality': { label: 'Water', Icon: Droplets },
-  feeding: { label: 'Feeding', Icon: CalendarClock },
-  analytics: { label: 'Analytics', Icon: BarChart3 },
-  settings: { label: 'Settings', Icon: Settings },
+  index: { label: 'Beranda', Icon: LayoutDashboard },
+  feeding: { label: 'Pakan', Icon: CalendarClock },
+  manager: { label: 'Kolam', Icon: ClipboardList },
+  settings: { label: 'Pengaturan', Icon: Settings },
 };
 
 export function CustomTabBar({
@@ -43,7 +41,10 @@ export function CustomTabBar({
   return (
     <View style={[styles.wrapper, { paddingBottom: bottomPad }]}>
       <View style={styles.bar}>
-        {state.routes.map((route, index) => {
+        {state.routes
+          .filter((route) => route.name in TAB_CONFIG)
+          .map((route) => {
+          const index = state.routes.findIndex((r) => r.key === route.key);
           const isFocused = state.index === index;
           const config = TAB_CONFIG[route.name] ?? {
             label: descriptors[route.key]?.options.title ?? route.name,
