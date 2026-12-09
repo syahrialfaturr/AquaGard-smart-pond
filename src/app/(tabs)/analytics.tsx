@@ -5,11 +5,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { FeedingActivityChart } from '@/components/analytics/FeedingActivityChart';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { SimulatedDataBanner } from '@/components/common/SimulatedDataBanner';
-import { StatusBadge } from '@/components/common/StatusBadge';
 import { TrendLineChart } from '@/components/common/TrendLineChart';
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { MOCK_FEEDING_ACTIVITY } from '@/data/mockAnalyticsData';
 import { TIME_RANGE_LABELS } from '@/data/mockSensorData';
 import { useFeeding } from '@/hooks/useFeeding';
@@ -25,7 +23,6 @@ const TIME_OPTIONS: { value: TimeRangeFilter; label: string }[] = [
 export default function AnalyticsScreen() {
   const [range, setRange] = useState<TimeRangeFilter>('7d');
   const {
-    scenario,
     thresholds,
     historyBySensor,
     refreshTelemetry,
@@ -54,16 +51,13 @@ export default function AnalyticsScreen() {
             <BarChart3 size={20} color={Palette.primaryNavy} strokeWidth={2.2} />
           </View>
           <View style={styles.titleCol}>
-            <Text style={styles.title}>Analytics</Text>
+            <Text style={styles.title}>Analitik Kolam</Text>
             <Text style={styles.subtitle}>
-              Historical water quality & feeding patterns
+              Tren kualitas air dan pola pemberian pakan
             </Text>
           </View>
         </View>
-        <StatusBadge label="SIMULATED" variant="SIMULATED" compact />
       </View>
-
-      <SimulatedDataBanner scenario={scenario} compact />
 
       <SegmentedControl
         options={TIME_OPTIONS}
@@ -166,12 +160,12 @@ export default function AnalyticsScreen() {
       <View style={styles.chartCard}>
         <View style={styles.chartHeader}>
           <View>
-            <Text style={styles.chartTitle}>Feeding Activity History</Text>
+            <Text style={styles.chartTitle}>Aktivitas Pakan</Text>
             <Text style={styles.chartSub}>
-              {history.length} total local log entries · {TIME_RANGE_LABELS[range]}
+              {history.length} total log tersimpan · {TIME_RANGE_LABELS[range]}
             </Text>
           </View>
-          <Text style={styles.chartBadge}>MG996R Mock</Text>
+          <Text style={styles.chartBadge}>Servo MG995/MG996R</Text>
         </View>
         <FeedingActivityChart data={feedingActivity} />
       </View>
@@ -193,9 +187,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     backgroundColor: Palette.lightCyan,
     alignItems: 'center',
     justifyContent: 'center',
@@ -206,9 +200,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
@@ -225,11 +218,10 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Palette.border,
-    paddingVertical: 11,
+    paddingVertical: 12,
     paddingHorizontal: 8,
     alignItems: 'center',
-    gap: 3,
-    ...CardShadow,
+    gap: 4,
   },
   kpiLabel: {
     fontSize: 10,
@@ -238,7 +230,8 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontSize: 14,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
     color: Palette.primaryNavy,
   },
   chartCard: {
@@ -248,7 +241,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: Spacing.md,
-    ...CardShadow,
   },
   chartHeader: {
     flexDirection: 'row',
@@ -274,7 +266,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.softCyanTint,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radii.pill,
+    borderRadius: Radii.sm,
     borderWidth: 1,
     borderColor: '#C4EEF5',
     overflow: 'hidden',

@@ -21,7 +21,7 @@ import {
   ThresholdsEditModal,
 } from '@/components/settings/SettingsModals';
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { FISH_PRESETS, useAquaGuardContext } from '@/context/AquaGuardContext';
 
 export default function SettingsScreen() {
@@ -55,46 +55,46 @@ export default function SettingsScreen() {
             <Settings size={20} color={Palette.primaryNavy} strokeWidth={2.2} />
           </View>
           <View style={styles.titleCol}>
-            <Text style={styles.title}>Settings</Text>
+            <Text style={styles.title}>Pengaturan</Text>
             <Text style={styles.subtitle}>
-              Pond profile, device configuration & thresholds
+              Profil kolam, koneksi ESP32 & batas aman air
             </Text>
           </View>
         </View>
       </View>
 
-      {/* 1. Pond Profile */}
+      {/* 1. Profil Kolam */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Pond Profile</Text>
+          <Text style={styles.sectionTitle}>Profil Kolam</Text>
           <Pressable
             onPress={() => setProfileModalOpen(true)}
             style={styles.editChip}>
             <Pencil size={12} color={Palette.secondaryBlue} />
-            <Text style={styles.editChipText}>Edit</Text>
+            <Text style={styles.editChipText}>Ubah</Text>
           </Pressable>
         </View>
 
         <View style={styles.card}>
           <SettingRow
             icon={<Waves size={17} color={Palette.secondaryBlue} />}
-            label="Pond Name"
+            label="Nama Kolam"
             value={pondProfile.pondName}
           />
           <View style={styles.divider} />
-          <SettingRow label="Fish Type" value={pondProfile.fishType} />
+          <SettingRow label="Jenis Ikan" value={pondProfile.fishType} />
           <View style={styles.divider} />
-          <SettingRow label="Pond Profile" value={pondProfile.pondDescription} />
+          <SettingRow label="Deskripsi Kolam" value={pondProfile.pondDescription} />
         </View>
       </View>
 
-      {/* 2. Device Configuration */}
+      {/* 2. Konfigurasi Perangkat */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Device Configuration</Text>
+        <Text style={styles.sectionTitle}>Konfigurasi Perangkat</Text>
         <View style={styles.card}>
           <SettingRow
             icon={<Cpu size={17} color={Palette.secondaryBlue} />}
-            label="ESP32 Identifier"
+            label="ID Perangkat ESP32"
             value={deviceConfig.deviceId}
           />
           <View style={styles.divider} />
@@ -173,7 +173,7 @@ export default function SettingsScreen() {
 
           <View style={styles.divider} />
           <View style={styles.subBlock}>
-            <Text style={styles.subBlockTitle}>Target Hardware Scope</Text>
+            <Text style={styles.subBlockTitle}>Perangkat Keras Terhubung</Text>
             <Text style={styles.hardwareText}>
               Input: {deviceConfig.inputHardware.join(', ')}
             </Text>
@@ -184,41 +184,41 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      {/* 3. Water Quality Thresholds */}
+      {/* 3. Batas Aman Kualitas Air */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Water Quality Thresholds</Text>
+          <Text style={styles.sectionTitle}>Batas Aman Kualitas Air</Text>
           <Pressable
             onPress={() => setThresholdsModalOpen(true)}
             style={styles.editChip}>
             <Sliders size={12} color={Palette.secondaryBlue} />
-            <Text style={styles.editChipText}>Configure</Text>
+            <Text style={styles.editChipText}>Atur</Text>
           </Pressable>
         </View>
 
         <View style={styles.card}>
           <SettingRow
-            label="Minimum Temperature"
+            label="Suhu Minimum"
             value={`${thresholds.minTemperature.toFixed(1)} °C`}
           />
           <View style={styles.divider} />
           <SettingRow
-            label="Maximum Temperature"
+            label="Suhu Maksimum"
             value={`${thresholds.maxTemperature.toFixed(1)} °C`}
           />
           <View style={styles.divider} />
-          <SettingRow label="Maximum TDS" value={`${thresholds.maxTds} ppm`} />
+          <SettingRow label="TDS Maksimum" value={`${thresholds.maxTds} ppm`} />
           <View style={styles.divider} />
           <SettingRow
-            label="Maximum Turbidity"
+            label="Kekeruhan Maksimum"
             value={`${thresholds.maxTurbidity} NTU`}
           />
         </View>
       </View>
 
-      {/* 4. Safety Interlock */}
+      {/* 4. Auto-Hold Feeding */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Safety Interlock</Text>
+        <Text style={styles.sectionTitle}>Auto-Hold Feeding</Text>
         <View style={styles.card}>
           <View style={styles.switchRow}>
             <View style={styles.switchLeft}>
@@ -226,9 +226,9 @@ export default function SettingsScreen() {
                 <ShieldCheck size={18} color={Palette.primaryNavy} />
               </View>
               <View style={styles.switchTextCol}>
-                <Text style={styles.switchTitle}>Enable Safety Interlock</Text>
+                <Text style={styles.switchTitle}>Aktifkan Auto-Hold Feeding</Text>
                 <Text style={styles.switchSub}>
-                  Delay feeding when simulated parameters exceed thresholds
+                  Tunda pakan otomatis jika parameter air melewati batas aman
                 </Text>
               </View>
             </View>
@@ -243,17 +243,17 @@ export default function SettingsScreen() {
           <View style={styles.divider} />
 
           <View style={styles.subBlock}>
-            <Text style={styles.subBlockTitle}>Threshold Configuration Summary</Text>
+            <Text style={styles.subBlockTitle}>Ringkasan Aturan Interlock</Text>
             <Text style={styles.hardwareText}>
-              Permits feeding only when Temp is {thresholds.minTemperature.toFixed(1)}–{thresholds.maxTemperature.toFixed(1)} °C, TDS ≤ {thresholds.maxTds} ppm, and Turbidity ≤ {thresholds.maxTurbidity} NTU.
+              Pakan diizinkan hanya saat Suhu {thresholds.minTemperature.toFixed(1)} sampai {thresholds.maxTemperature.toFixed(1)} °C, TDS ≤ {thresholds.maxTds} ppm, dan Kekeruhan ≤ {thresholds.maxTurbidity} NTU.
             </Text>
           </View>
         </View>
       </View>
 
-      {/* 5. Account and Application */}
+      {/* 5. Akun & Aplikasi */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Account & Application</Text>
+        <Text style={styles.sectionTitle}>Akun & Aplikasi</Text>
         <View style={styles.card}>
           <Pressable
             onPress={() => setProfileModalOpen(true)}
@@ -394,9 +394,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     backgroundColor: Palette.lightCyan,
     alignItems: 'center',
     justifyContent: 'center',
@@ -407,9 +407,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
@@ -428,17 +427,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: FontFamily.semiBold,
     color: Palette.secondaryText,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginLeft: 2,
+    marginLeft: 4,
   },
   editChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Radii.sm,
     backgroundColor: Palette.softCyanTint,
     borderWidth: 1,
     borderColor: '#C4EEF5',
@@ -455,7 +452,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    ...CardShadow,
   },
   row: {
     flexDirection: 'row',

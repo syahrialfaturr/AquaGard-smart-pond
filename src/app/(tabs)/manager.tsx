@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Calculator,
   CheckSquare,
@@ -24,7 +23,7 @@ import { SectionHeader } from '@/components/common/SectionHeader';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Palette } from '@/constants/colors';
-import { CardShadow, ElevatedShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { ElevatedShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
 import { useAquaGuardContext } from '@/context/AquaGuardContext';
 import {
   ActivityCategory,
@@ -240,14 +239,10 @@ export default function PondManagerScreen() {
       {activeSection === 'fcr' ? (
         <View style={styles.sectionStack}>
           {/* FCR Hero Result Card */}
-          <LinearGradient
-            colors={[Palette.primaryNavyDark, Palette.primaryNavy, Palette.secondaryBlue]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.fcrHeroCard}>
+          <View style={styles.fcrHeroCard}>
             <View style={styles.fcrHeaderRow}>
               <View>
-                <Text style={styles.fcrEyebrow}>ESTIMASI FCR OTOMATIS</Text>
+                <Text style={styles.fcrEyebrow}>Estimasi FCR Otomatis</Text>
                 <Text style={styles.fcrValue}>
                   {fcrMetrics.fcr !== null ? fcrMetrics.fcr.toFixed(2) : '--'}
                 </Text>
@@ -276,7 +271,7 @@ export default function PondManagerScreen() {
                 </Text>
               </View>
             </View>
-          </LinearGradient>
+          </View>
 
           {/* Weight Inputs Card */}
           <View style={styles.card}>
@@ -698,9 +693,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     backgroundColor: Palette.lightCyan,
     alignItems: 'center',
     justifyContent: 'center',
@@ -711,9 +706,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
@@ -724,11 +718,10 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   fcrHeroCard: {
+    backgroundColor: Palette.primaryNavy,
     borderRadius: Radii.xl,
     padding: Spacing.xl,
     gap: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 184, 217, 0.28)',
     ...ElevatedShadow,
   },
   fcrHeaderRow: {
@@ -737,14 +730,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   fcrEyebrow: {
-    fontSize: 11,
+    fontSize: 13,
     fontFamily: FontFamily.semiBold,
     color: Palette.electricCyan,
-    letterSpacing: 0.9,
   },
   fcrValue: {
-    fontSize: 38,
-    fontFamily: FontFamily.bold,
+    fontSize: 36,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
     color: Palette.textOnDark,
     marginTop: 4,
   },
@@ -766,7 +759,8 @@ const styles = StyleSheet.create({
   },
   fcrStatValue: {
     fontSize: 14,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
     color: Palette.textOnDark,
   },
   card: {
@@ -776,7 +770,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: 10,
-    ...CardShadow,
   },
   cardTitleRow: {
     flexDirection: 'row',
@@ -831,7 +824,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.md,
     gap: 4,
-    ...CardShadow,
   },
   financeKpiLabel: {
     fontSize: 11,
@@ -840,7 +832,8 @@ const styles = StyleSheet.create({
   },
   financeKpiValue: {
     fontSize: 16,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
   },
   netCard: {
     backgroundColor: Palette.surface,
@@ -851,7 +844,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...CardShadow,
   },
   netLeft: {
     flexDirection: 'row',
@@ -865,7 +857,8 @@ const styles = StyleSheet.create({
   },
   netValue: {
     fontSize: 16,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
   },
   addBtn: {
     flexDirection: 'row',
@@ -943,7 +936,8 @@ const styles = StyleSheet.create({
   },
   txAmount: {
     fontSize: 14,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
   },
   quickChipsRow: {
     flexDirection: 'row',

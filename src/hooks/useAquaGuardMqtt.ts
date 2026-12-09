@@ -160,6 +160,19 @@ export function useAquaGuardMqtt({
     [topics.command]
   );
 
+  const publishTestServo = useCallback((): boolean => {
+    const client = clientRef.current;
+    if (!client || !client.connected) return false;
+
+    const payload: MqttCommandPayload = {
+      action: 'TEST_SERVO',
+      portion: 'SMALL',
+    };
+
+    client.publish(topics.command, JSON.stringify(payload), { qos: 1 });
+    return true;
+  }, [topics.command]);
+
   const publishConfig = useCallback(
     (config: MqttConfigPayload): boolean => {
       const client = clientRef.current;
@@ -212,6 +225,7 @@ export function useAquaGuardMqtt({
     lastMessageAt,
     topics,
     publishFeedNow,
+    publishTestServo,
     publishConfig,
     publishUpdateThreshold,
     publishUpdateSchedule,

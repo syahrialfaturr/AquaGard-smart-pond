@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { InterlockEvaluation } from '@/types/feeding';
 
 interface SafetyInterlockCardProps {
@@ -44,10 +44,10 @@ export function SafetyInterlockCard({
       : 'OPTIMAL';
 
   const badgeLabel = isBypassed
-    ? 'DISABLED'
+    ? 'NONAKTIF'
     : isBlocked
-      ? 'FEEDING DELAYED'
-      : 'ENABLED · SAFE';
+      ? 'PAKAN DITUNDA'
+      : 'AKTIF · AMAN';
 
   return (
     <View
@@ -61,7 +61,7 @@ export function SafetyInterlockCard({
             <Icon size={20} color={iconColor} strokeWidth={2.1} />
           </View>
           <View style={styles.titleCol}>
-            <Text style={styles.title}>Safety Interlock</Text>
+            <Text style={styles.title}>Auto-Hold Feeding</Text>
             <Text style={styles.stateText}>{evaluation.stateLabel}</Text>
           </View>
         </View>
@@ -73,11 +73,11 @@ export function SafetyInterlockCard({
 
       <View style={styles.footerRow}>
         <Text style={styles.footnote}>
-          Simulated ESP32 firmware protection check
+          Proteksi otomatis ESP32 sebelum servo berputar
         </Text>
         {onPressConfigure ? (
           <Pressable onPress={onPressConfigure} hitSlop={8}>
-            <Text style={styles.linkText}>Configure</Text>
+            <Text style={styles.linkText}>Atur</Text>
           </Pressable>
         ) : null}
       </View>
@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: 10,
-    ...CardShadow,
   },
   cardBlocked: {
     borderColor: Palette.dangerBorder,

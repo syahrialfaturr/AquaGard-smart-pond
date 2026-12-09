@@ -1,5 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { RefreshCw, ShieldCheck, AlertTriangle, AlertOctagon } from 'lucide-react-native';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  RefreshCw,
+  ShieldCheck,
+  WifiOff,
+} from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -18,47 +23,65 @@ export function WaterStatusHeroCard({
   isRefreshing,
   onRefresh,
 }: WaterStatusHeroCardProps) {
+  const hasTelemetry = snapshot.lastUpdated !== 'No telemetry yet';
   const statusStyle = StatusColors[snapshot.overallStatus];
 
-  const StatusIcon =
-    snapshot.overallStatus === 'OPTIMAL'
+  const StatusIcon = !hasTelemetry
+    ? WifiOff
+    : snapshot.overallStatus === 'OPTIMAL'
       ? ShieldCheck
       : snapshot.overallStatus === 'WARNING'
         ? AlertTriangle
         : AlertOctagon;
 
-  return (
-    <LinearGradient
-      colors={[Palette.primaryNavyDark, Palette.primaryNavy, Palette.secondaryBlue]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.card}>
-      {/* Decorative subtle cyan accent ring */}
-      <View style={styles.decorativeGlow} />
+  const headline = !hasTelemetry
+    ? 'Menunggu Data ESP32'
+    : snapshot.overallStatus === 'OPTIMAL'
+      ? 'Kondisi Air Kolam Optimal'
+      : snapshot.overallStatus === 'WARNING'
+        ? 'Perlu Perhatian Kualitas Air'
+        : 'Kualitas Air Berstatus Bahaya';
 
+  const description = !hasTelemetry
+    ? 'Pastikan ESP32 terhubung ke Wi-Fi dan broker MQTT, lalu tarik ke bawah untuk menyegarkan.'
+    : snapshot.overallStatus === 'OPTIMAL'
+      ? 'Semua parameter air berada dalam batas aman untuk jadwal pemberian pakan.'
+      : snapshot.overallStatus === 'WARNING'
+        ? 'Salah satu parameter mendekati ambang batas. Pantau kejernihan dan suhu air.'
+        : 'Parameter air melewati batas aman. Auto-Hold Feeding menunda pakan otomatis.';
+
+  return (
+    <View style={styles.card}>
       <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.eyebrow}>OVERALL WATER QUALITY</Text>
-          <View style={styles.statusRow}>
-            <View
-              style={[
-                styles.statusPill,
-                {
+        <View
+          style={[
+            styles.statusPill,
+            hasTelemetry
+              ? {
                   backgroundColor: statusStyle.bg,
                   borderColor: statusStyle.border,
+                }
+              : {
+                  backgroundColor: '#1E3A5F',
+                  borderColor: 'rgba(255,255,255,0.18)',
                 },
-              ]}>
-              <StatusIcon size={14} color={statusStyle.color} strokeWidth={2.4} />
-              <Text style={[styles.statusPillText, { color: statusStyle.color }]}>
-                {statusStyle.label}
-              </Text>
-            </View>
-            <View style={styles.simTag}>
-              <Text style={styles.simTagText}>
-                {snapshot.isSimulated ? 'SIMULATED' : 'LIVE TELEMETRY'}
-              </Text>
-            </View>
-          </View>
+          ]}>
+          <StatusIcon
+            size={14}
+            color={hasTelemetry ? statusStyle.color : Palette.textOnDarkMuted}
+            strokeWidth={2.4}
+          />
+          <Text
+            style={[
+              styles.statusPillText,
+              {
+                color: hasTelemetry
+                  ? statusStyle.color
+                  : Palette.textOnDarkMuted,
+              },
+            ]}>
+            {hasTelemetry ? statusStyle.label : 'MENUNGGU'}
+          </Text>
         </View>
 
         <Pressable
@@ -68,7 +91,7 @@ export function WaterStatusHeroCard({
             styles.refreshBtn,
             pressed && styles.refreshBtnPressed,
           ]}
-          accessibilityLabel="Refresh simulated telemetry">
+          accessibilityLabel="Segarkan data telemetri">
           {isRefreshing ? (
             <ActivityIndicator size="small" color={Palette.electricCyan} />
           ) : (
@@ -77,142 +100,117 @@ export function WaterStatusHeroCard({
         </Pressable>
       </View>
 
-      <Text style={styles.headline}>{snapshot.statusHeadline}</Text>
-      <Text style={styles.description}>{snapshot.statusDescription}</Text>
+      <Text style={styles.headline}>{headline}</Text>
+      <Text style={styles.description}>{description}</Text>
 
       <View style={styles.footer}>
-        <View style={styles.miniMetrics}>
-          <Text style={styles.miniMetricText}>
-            {snapshot.temperature.toFixed(1)} °C
-          </Text>
-          <View style={styles.miniDivider} />
-          <Text style={styles.miniMetricText}>{snapshot.tds} ppm</Text>
-          <View style={styles.miniDivider} />
-          <Text style={styles.miniMetricText}>{snapshot.turbidity} NTU</Text>
-        </View>
+        {hasTelemetry ? (
+          <View style={styles.miniMetrics}>
+            <Text style={styles.miniMetricText}>
+              {snapshot.temperature.toFixed(1)} °C
+            </Text>
+            <View style={styles.miniDivider} />
+            <Text style={styles.miniMetricText}>
+              {Math.round(snapshot.tds)} ppm
+            </Text>
+            <View style={styles.miniDivider} />
+            <Text style={styles.miniMetricText}>
+              {snapshot.turbidity.toFixed(1)} NTU
+            </Text>
+          </View>
+        ) : (
+          <Text style={styles.waitingHint}>Belum ada pembacaan sensor</Text>
+        )}
         <Text style={styles.updatedText}>{snapshot.lastUpdated}</Text>
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    backgroundColor: Palette.primaryNavy,
     borderRadius: Radii.xl,
     padding: Spacing.xl,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 184, 217, 0.28)',
-    position: 'relative',
     ...ElevatedShadow,
-  },
-  decorativeGlow: {
-    position: 'absolute',
-    top: -48,
-    right: -42,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'rgba(0, 184, 217, 0.14)',
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 14,
-  },
-  eyebrow: {
-    fontSize: 11,
-    fontFamily: FontFamily.semiBold,
-    color: Palette.textOnDarkMuted,
-    letterSpacing: 0.9,
-    marginBottom: 8,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radii.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radii.sm,
     borderWidth: 1,
   },
   statusPillText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: FontFamily.bold,
-    letterSpacing: 0.6,
-  },
-  simTag: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  simTagText: {
-    fontSize: 10,
-    fontFamily: FontFamily.semiBold,
-    color: Palette.lightCyan,
-    letterSpacing: 0.6,
+    letterSpacing: 0.4,
   },
   refreshBtn: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 184, 217, 0.3)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   refreshBtnPressed: {
-    backgroundColor: 'rgba(0, 184, 217, 0.2)',
-    transform: [{ scale: 0.95 }],
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   headline: {
     fontSize: 20,
-    lineHeight: 26,
-    fontFamily: FontFamily.bold,
+    lineHeight: 28,
+    fontFamily: FontFamily.semiBold,
     color: Palette.textOnDark,
-    marginBottom: 6,
   },
   description: {
+    marginTop: 6,
     fontSize: 13,
     lineHeight: 19,
     fontFamily: FontFamily.regular,
     color: Palette.textOnDarkMuted,
-    marginBottom: 16,
   },
   footer: {
+    marginTop: 18,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.12)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 8,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.12)',
   },
   miniMetrics: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   miniMetricText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: FontFamily.semiBold,
-    color: Palette.lightCyan,
+    fontVariant: ['tabular-nums'],
+    color: Palette.textOnDark,
   },
   miniDivider: {
     width: 1,
-    height: 11,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    height: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+  },
+  waitingHint: {
+    fontSize: 12,
+    fontFamily: FontFamily.medium,
+    color: Palette.textOnDarkMuted,
   },
   updatedText: {
     fontSize: 11,

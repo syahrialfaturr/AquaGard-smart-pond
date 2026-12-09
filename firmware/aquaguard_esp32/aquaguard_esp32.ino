@@ -23,6 +23,8 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <time.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
 // ============================================================================
 // 1. WIFI, MQTT & DEVICE CONFIGURATION
@@ -56,11 +58,12 @@ const int  DAYLIGHT_SEC   = 0;
 #define TDS_PWR_PIN       26  // Power-gating pin for Anti-Electrolysis
 #define TURBIDITY_ADC_PIN 35  // ADC1 (use voltage divider if sensor > 3.3V)
 
-#define ULTRASONIC_TRIG   5
-#define ULTRASONIC_ECHO   18
+#define ULTRASONIC_TRIG   25  // Dipindah ke D25 (sisi terbuka baris j)
+#define ULTRASONIC_ECHO   33  // Dipindah ke D33 (sisi terbuka baris j)
 
 #define SERVO_PIN         13  // Powered directly from 5V 2A adapter (common GND)
 #define BUZZER_PIN        27  // Active 5V Buzzer (+)
+#define TEST_SERVO_BTN    15  // Tombol fisik/Wokwi untuk simulasi putar servo (aktif LOW)
 
 // Dispenser & Sensor Constants
 #define ADC_SAMPLES       15
@@ -114,7 +117,7 @@ float currentTurbidityNtu = 12.0f;
 int   currentFeedStockPct = 80;
 String currentWaterStatus = "OPTIMAL";
 
-// Timers & Flags
+bool oledAvailable = false;
 unsigned long lastTelemetryMs  = 0;
 unsigned long lastMqttRetryMs  = 0;
 const unsigned long TELEMETRY_INTERVAL_MS = 8000;
@@ -160,6 +163,7 @@ float readTemperatureC() {
   tempSensor.requestTemperatures();
   float t = tempSensor.getTempCByIndex(0);
   if (t == DEVICE_DISCONNECTED_C || t < -10.0f || t > 85.0f) {
+    Serial.printf("[TEMP] DS18B20 tidak terbaca (raw=%.2f), cek kabel/resistor 4.7k!\n", t);
     return currentTempC; // Retain last valid reading on transient glitch
   }
   return t;
@@ -204,6 +208,7 @@ int readFeedStockPct() {
 
   long duration = pulseIn(ULTRASONIC_ECHO, HIGH, 30000);
   if (duration == 0) {
+    Serial.println("[HCSR04] Timeout (duration=0), cek VCC 5V, GND, Trig(D25), Echo(D33)!");
     return currentFeedStockPct;
   }
 
@@ -213,7 +218,9 @@ int readFeedStockPct() {
 
   if (pct < 0.0f) pct = 0.0f;
   if (pct > 100.0f) pct = 100.0f;
-  return (int)roundf(pct);
+  int result = (int)roundf(pct);
+  Serial.printf("[HCSR04] Jarak: %.1f cm -> %d%%\n", distanceCm, result);
+  return result;
 }
 
 String classifyWaterStatus(float tempC, float tdsPpm, float turbNtu) {
@@ -280,6 +287,7 @@ void buzzWarning(uint8_t beeps, uint16_t onMs) {
 }
 
 void updateOledDisplay() {
+  if (!oledAvailable) return;
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
 
@@ -410,6 +418,11 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     if (strcmp(action, "FEED_NOW") == 0) {
       Serial.printf("[CMD] FEED_NOW portion=%s\n", portion.c_str());
       executeFeedingWithInterlock(portion, false);
+    } else if (strcmp(action, "TEST_SERVO") == 0) {
+      Serial.println("[CMD] TEST_SERVO (simulasi putar servo bypass interlock)!");
+      feederServo.write(SERVO_OPEN_DEG);
+      delay(1000);
+      feederServo.write(SERVO_CLOSED_DEG);
     }
   } else if (topicStr == topicConfig) {
     if (doc.containsKey("min_temp")) config.minTemp = doc["min_temp"].as<float>();
@@ -495,7 +508,10 @@ void checkLocalSchedules() {
 // 7. SETUP & MAIN LOOP
 // ============================================================================
 void setup() {
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); // Cegah false brownout reset saat lonjakan RF Wi-Fi di kabel USB
   Serial.begin(115200);
+  delay(500);
+  Serial.println("\n[BOOT] AquaGuard ESP32 starting...");
 
   pinMode(TDS_PWR_PIN, OUTPUT);
   digitalWrite(TDS_PWR_PIN, LOW);
@@ -506,6 +522,8 @@ void setup() {
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, LOW);
 
+  pinMode(TEST_SERVO_BTN, INPUT_PULLUP);
+
   // Build MQTT topics matching React Native app
   String prefix = String("aquaguard/") + DEVICE_ID;
   topicTelemetry = prefix + "/telemetry";
@@ -513,11 +531,14 @@ void setup() {
   topicConfig    = prefix + "/config";
   topicEvents    = prefix + "/events";
 
+  Serial.println("[BOOT] Loading NVS config...");
   loadConfigFromNvs();
 
-  // Initialize OLED I2C
+  // Initialize OLED I2C only if device responds at OLED_ADDR
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
-  if (display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+  Wire.beginTransmission(OLED_ADDR);
+  if (Wire.endTransmission() == 0 && display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    oledAvailable = true;
     display.clearDisplay();
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
@@ -525,23 +546,34 @@ void setup() {
     display.println("AquaGuard Smart Pond");
     display.println("Menghubungkan WiFi...");
     display.display();
+  } else {
+    Serial.println("[BOOT] OLED tidak terdeteksi, dilewati.");
   }
 
   // Initialize DS18B20 & Servo
+  Serial.println("[BOOT] Init DS18B20 & Servo...");
   tempSensor.begin();
+  Serial.printf("[TEMP] Jumlah sensor DS18B20 terdeteksi: %d\n", tempSensor.getDeviceCount());
   feederServo.attach(SERVO_PIN);
   feederServo.write(SERVO_CLOSED_DEG);
 
   // Connect Wi-Fi & NTP
+  Serial.printf("[WIFI] Connecting to %s...\n", WIFI_SSID);
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   unsigned long wifiStart = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 12000) {
+  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 15000) {
     delay(300);
+    Serial.print(".");
   }
+  Serial.println();
 
   if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("[WIFI] Connected! IP: ");
+    Serial.println(WiFi.localIP());
     configTime(GMT_OFFSET_SEC, DAYLIGHT_SEC, "pool.ntp.org", "time.nist.gov");
+  } else {
+    Serial.printf("[WIFI] Gagal konek (status=%d). Pastikan Wi-Fi 2.4GHz & password benar.\n", WiFi.status());
   }
 
   // Configure TLS MQTT (setInsecure for quick setup; replace with Root CA in production)
@@ -549,9 +581,24 @@ void setup() {
   mqttClient.setServer(MQTT_BROKER, MQTT_PORT);
   mqttClient.setBufferSize(512);
   mqttClient.setCallback(onMqttMessage);
+  Serial.println("[BOOT] Setup selesai.");
 }
 
 void loop() {
+  // Cek tombol simulasi servo fisik/Wokwi (GPIO 15 ditekan ke GND)
+  if (digitalRead(TEST_SERVO_BTN) == LOW) {
+    delay(50);
+    if (digitalRead(TEST_SERVO_BTN) == LOW) {
+      Serial.println("[BTN] Tombol simulasi servo ditekan!");
+      feederServo.write(SERVO_OPEN_DEG);
+      delay(1000);
+      feederServo.write(SERVO_CLOSED_DEG);
+      while (digitalRead(TEST_SERVO_BTN) == LOW) {
+        delay(20);
+      }
+    }
+  }
+
   if (WiFi.status() == WL_CONNECTED) {
     ensureMqttConnected();
     mqttClient.loop();

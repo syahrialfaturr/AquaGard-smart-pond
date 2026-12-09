@@ -168,6 +168,10 @@ interface AquaGuardContextValue {
     executed: boolean;
     message: string;
   };
+  testServoMotor: () => {
+    sent: boolean;
+    message: string;
+  };
   runDueScheduleInterlockSimulation: (schedule: FeedingSchedule) => {
     permitted: boolean;
     evaluation: InterlockEvaluation;
@@ -444,6 +448,7 @@ export function AquaGuardProvider({ children }: { children: React.ReactNode }) {
     connectionState: mqttState,
     isDeviceOnline,
     publishFeedNow,
+    publishTestServo,
     publishUpdateSchedule,
     publishUpdateThreshold,
     reconnect: reconnectMqtt,
@@ -858,6 +863,16 @@ export function AquaGuardProvider({ children }: { children: React.ReactNode }) {
     [interlockEnabled, snapshot, thresholds, pushAlert, publishFeedNow]
   );
 
+  const testServoMotor = useCallback(() => {
+    const sent = publishTestServo();
+    return {
+      sent,
+      message: sent
+        ? 'Perintah simulasi putar Servo (0° -> 90° -> 0°) terkirim ke ESP32 via MQTT.'
+        : 'MQTT belum terhubung. Periksa koneksi broker terlebih dahulu.',
+    };
+  }, [publishTestServo]);
+
   const runDueScheduleInterlockSimulation = useCallback(
     (schedule: FeedingSchedule) => {
       const nowLabel = new Date().toLocaleTimeString([], {
@@ -1022,6 +1037,7 @@ export function AquaGuardProvider({ children }: { children: React.ReactNode }) {
       toggleScheduleActive,
       deleteSchedule,
       executeSimulatedManualFeed,
+      testServoMotor,
       runDueScheduleInterlockSimulation,
       pondActivities,
       addPondActivity,
@@ -1063,6 +1079,7 @@ export function AquaGuardProvider({ children }: { children: React.ReactNode }) {
       toggleScheduleActive,
       deleteSchedule,
       executeSimulatedManualFeed,
+      testServoMotor,
       runDueScheduleInterlockSimulation,
       pondActivities,
       addPondActivity,

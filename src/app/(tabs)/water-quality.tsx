@@ -5,11 +5,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { SimulatedDataBanner } from '@/components/common/SimulatedDataBanner';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { WaterParameterCard } from '@/components/water-quality/WaterParameterCard';
 import { Palette } from '@/constants/colors';
-import { FontFamily, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { TIME_RANGE_LABELS } from '@/data/mockSensorData';
 import { useWaterQuality } from '@/hooks/useWaterQuality';
 import { SensorKey, TimeRangeFilter } from '@/types/sensor';
@@ -28,8 +27,6 @@ export default function WaterQualityScreen() {
     snapshot,
     readings,
     thresholds,
-    scenario,
-    setScenario,
     refreshTelemetry,
     isRefreshing,
     historyBySensor,
@@ -50,9 +47,9 @@ export default function WaterQualityScreen() {
             <Droplets size={20} color={Palette.primaryNavy} strokeWidth={2.2} />
           </View>
           <View style={styles.titleCol}>
-            <Text style={styles.title}>Water Quality</Text>
+            <Text style={styles.title}>Kualitas Air</Text>
             <Text style={styles.subtitle}>
-              Detailed sensor readings & historical trends
+              Pembacaan sensor detail dan tren historis
             </Text>
           </View>
         </View>
@@ -62,11 +59,6 @@ export default function WaterQualityScreen() {
           showDot
         />
       </View>
-
-      <SimulatedDataBanner
-        scenario={scenario}
-        onChangeScenario={setScenario}
-      />
 
       <SegmentedControl
         options={TIME_OPTIONS}
@@ -120,9 +112,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     backgroundColor: Palette.lightCyan,
     alignItems: 'center',
     justifyContent: 'center',
@@ -133,9 +125,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,

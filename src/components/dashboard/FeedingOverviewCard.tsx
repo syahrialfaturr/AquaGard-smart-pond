@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { FeedingHistoryItem, FeedingSchedule } from '@/types/feeding';
 
 interface FeedingOverviewCardProps {
@@ -26,15 +26,15 @@ export function FeedingOverviewCard({
             <CalendarClock size={19} color={Palette.primaryNavy} strokeWidth={2.1} />
           </View>
           <View>
-            <Text style={styles.title}>Feeding Overview</Text>
-            <Text style={styles.subtitle}>Automated feeder schedule status</Text>
+            <Text style={styles.title}>Ringkasan Pakan</Text>
+            <Text style={styles.subtitle}>Jadwal otomatis & riwayat terakhir</Text>
           </View>
         </View>
 
         <Pressable
           onPress={onPressManage}
           style={({ pressed }) => [styles.manageBtn, pressed && styles.pressed]}>
-          <Text style={styles.manageText}>Manage</Text>
+          <Text style={styles.manageText}>Atur</Text>
           <ChevronRight size={14} color={Palette.secondaryBlue} strokeWidth={2.2} />
         </Pressable>
       </View>
@@ -43,28 +43,28 @@ export function FeedingOverviewCard({
         <View style={styles.statBox}>
           <View style={styles.statLabelRow}>
             <Clock size={13} color={Palette.electricCyan} strokeWidth={2.2} />
-            <Text style={styles.statLabel}>Next Feeding</Text>
+            <Text style={styles.statLabel}>Jadwal Berikutnya</Text>
           </View>
           <Text style={styles.statValue}>
-            {nextSchedule ? nextSchedule.timeLabel : 'No Active'}
+            {nextSchedule ? nextSchedule.timeLabel : 'Belum Aktif'}
           </Text>
           <Text style={styles.statMeta}>
             {nextSchedule
-              ? `Portion: ${nextSchedule.portion}`
-              : 'Enable a schedule'}
+              ? `Porsi: ${nextSchedule.portion}`
+              : 'Aktifkan jadwal di tab Pakan'}
           </Text>
         </View>
 
         <View style={styles.statBox}>
           <View style={styles.statLabelRow}>
             <History size={13} color={Palette.secondaryBlue} strokeWidth={2.2} />
-            <Text style={styles.statLabel}>Last Activity</Text>
+            <Text style={styles.statLabel}>Pakan Terakhir</Text>
           </View>
           <Text style={styles.statValue} numberOfLines={1}>
-            {lastFeeding ? lastFeeding.portion : '—'}
+            {lastFeeding ? lastFeeding.portion : 'Belum ada'}
           </Text>
           <Text style={styles.statMeta} numberOfLines={1}>
-            {lastFeeding ? lastFeeding.executedAt : 'No history yet'}
+            {lastFeeding ? lastFeeding.executedAt : 'Belum ada riwayat'}
           </Text>
         </View>
       </View>
@@ -72,7 +72,7 @@ export function FeedingOverviewCard({
       {lastFeeding ? (
         <View style={styles.lastStatusBar}>
           <Text style={styles.lastStatusLabel}>
-            Last event ({lastFeeding.type}):
+            Status ({lastFeeding.type}):
           </Text>
           <StatusBadge
             label={lastFeeding.status}
@@ -99,7 +99,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: Spacing.md,
-    ...CardShadow,
   },
   header: {
     flexDirection: 'row',

@@ -3,9 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
-import { getTimeGreeting } from '@/services/mockService';
-
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 import { Esp32ConnectionStatus, MqttConnectionState } from '@/types/device';
 
 interface DashboardHeaderProps {
@@ -18,14 +16,12 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({
-  userName,
   pondName,
   esp32Status,
   mqttState = 'Disconnected',
   unreadCount,
   onPressNotifications,
 }: DashboardHeaderProps) {
-  const greeting = getTimeGreeting();
   const statusDotColor =
     esp32Status === 'Online'
       ? Palette.successGreen
@@ -36,12 +32,10 @@ export function DashboardHeader({
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
-        <View style={styles.greetingCol}>
-          <Text style={styles.greetingText}>
-            {greeting}, {userName}
-          </Text>
+        <View style={styles.titleCol}>
+          <Text style={styles.contextText}>Pemantauan Kolam</Text>
           <View style={styles.pondRow}>
-            <Waves size={17} color={Palette.electricCyan} strokeWidth={2.2} />
+            <Waves size={18} color={Palette.secondaryBlue} strokeWidth={1.8} />
             <Text style={styles.pondName} numberOfLines={1}>
               {pondName}
             </Text>
@@ -54,8 +48,8 @@ export function DashboardHeader({
             styles.bellButton,
             pressed && styles.bellPressed,
           ]}
-          accessibilityLabel="Open pond notifications">
-          <Bell size={20} color={Palette.primaryNavy} strokeWidth={2} />
+          accessibilityLabel="Buka notifikasi kolam">
+          <Bell size={18} color={Palette.primaryNavy} strokeWidth={1.8} />
           {unreadCount > 0 ? (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>
@@ -69,7 +63,7 @@ export function DashboardHeader({
       <View style={styles.deviceStrip}>
         <View style={styles.espPill}>
           <View style={[styles.onlineDot, { backgroundColor: statusDotColor }]} />
-          <Cpu size={13} color={Palette.secondaryBlue} strokeWidth={2.1} />
+          <Cpu size={14} color={Palette.secondaryText} strokeWidth={1.8} />
           <Text style={styles.espText}>ESP32 DevKit V1 · {esp32Status}</Text>
         </View>
         <Text style={styles.modeTag}>MQTT: {mqttState}</Text>
@@ -80,7 +74,7 @@ export function DashboardHeader({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 10,
+    gap: 12,
   },
   topRow: {
     flexDirection: 'row',
@@ -88,53 +82,50 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.md,
   },
-  greetingCol: {
+  titleCol: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
-  greetingText: {
-    fontSize: 13,
-    lineHeight: 18,
+  contextText: {
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: FontFamily.medium,
     color: Palette.secondaryText,
   },
   pondRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   pondName: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
     flexShrink: 1,
   },
   bellButton: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: Radii.md,
     backgroundColor: Palette.surface,
     borderWidth: 1,
     borderColor: Palette.border,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    ...CardShadow,
   },
   bellPressed: {
-    transform: [{ scale: 0.96 }],
     backgroundColor: Palette.surfaceElevated,
   },
   badge: {
     position: 'absolute',
     top: 6,
     right: 6,
-    minWidth: 17,
-    height: 17,
-    borderRadius: 9,
-    backgroundColor: Palette.electricCyan,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: Palette.primaryNavy,
     borderWidth: 1.5,
     borderColor: Palette.surface,
     alignItems: 'center',
@@ -143,7 +134,8 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
     color: Palette.textOnDark,
   },
   deviceStrip: {
@@ -155,27 +147,26 @@ const styles = StyleSheet.create({
   espPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     backgroundColor: Palette.surface,
     borderWidth: 1,
     borderColor: Palette.border,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: Radii.pill,
+    borderRadius: Radii.sm,
   },
   onlineDot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
-    backgroundColor: Palette.electricCyan,
   },
   espText: {
-    fontSize: 11,
-    fontFamily: FontFamily.semiBold,
-    color: Palette.primaryNavy,
+    fontSize: 12,
+    fontFamily: FontFamily.medium,
+    color: Palette.primaryText,
   },
   modeTag: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: FontFamily.medium,
     color: Palette.secondaryText,
   },

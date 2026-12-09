@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { Palette } from '@/constants/colors';
-import { CardShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { FontFamily, Radii, Spacing } from '@/constants/theme';
 
 interface QuickActionsRowProps {
   onFeedNow: () => void;
@@ -20,8 +20,8 @@ export function QuickActionsRow({
   return (
     <View>
       <SectionHeader
-        title="Quick Actions"
-        subtitle="Instant pond control & diagnostics"
+        title="Aksi Cepat"
+        subtitle="Kendali langsung kolam & jadwal"
       />
       <View style={styles.row}>
         <Pressable
@@ -33,8 +33,8 @@ export function QuickActionsRow({
           <View style={styles.primaryIconWrap}>
             <Zap size={20} color={Palette.primaryNavy} strokeWidth={2.2} />
           </View>
-          <Text style={styles.primaryLabel}>Feed Now</Text>
-          <Text style={styles.primarySub}>Simulate</Text>
+          <Text style={styles.primaryLabel}>Beri Pakan</Text>
+          <Text style={styles.primarySub}>Manual</Text>
         </Pressable>
 
         <Pressable
@@ -46,8 +46,8 @@ export function QuickActionsRow({
           <View style={styles.secondaryIconWrap}>
             <Droplets size={20} color={Palette.secondaryBlue} strokeWidth={2.1} />
           </View>
-          <Text style={styles.secondaryLabel}>Water Quality</Text>
-          <Text style={styles.secondarySub}>Trends</Text>
+          <Text style={styles.secondaryLabel}>Grafik Air</Text>
+          <Text style={styles.secondarySub}>Riwayat</Text>
         </Pressable>
 
         <Pressable
@@ -59,8 +59,8 @@ export function QuickActionsRow({
           <View style={styles.secondaryIconWrap}>
             <CalendarPlus size={20} color={Palette.secondaryBlue} strokeWidth={2.1} />
           </View>
-          <Text style={styles.secondaryLabel}>Schedule</Text>
-          <Text style={styles.secondarySub}>Manage</Text>
+          <Text style={styles.secondaryLabel}>Jadwal</Text>
+          <Text style={styles.secondarySub}>Otomasi</Text>
         </Pressable>
       </View>
     </View>
@@ -76,11 +76,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Palette.primaryNavy,
     borderRadius: Radii.lg,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     alignItems: 'center',
-    gap: 5,
-    ...CardShadow,
+    gap: 4,
   },
   primaryIconWrap: {
     width: 38,
@@ -108,11 +107,10 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     borderWidth: 1,
     borderColor: Palette.border,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     alignItems: 'center',
-    gap: 5,
-    ...CardShadow,
+    gap: 4,
   },
   secondaryIconWrap: {
     width: 38,

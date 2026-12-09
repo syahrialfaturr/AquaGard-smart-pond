@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "author": "AquaGuard Smart Pond",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-breadboard-half",
+      "id": "bb",
+      "top": -30,
+      "left": -80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 12,
+      "left": 48,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds18b20",
+      "top": -180,
+      "left": -80,
+      "attrs": {
+        "temperature": "26.5"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup",
+      "top": -100,
+      "left": -30,
+      "rotate": 90,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic",
+      "top": -190,
+      "left": 80,
+      "attrs": {
+        "distance": "8"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "tds_sim",
+      "top": 240,
+      "left": -120,
+      "attrs": {
+        "label": "TDS Sensor (GPIO 34)"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "turbidity_sim",
+      "top": 240,
+      "left": -10,
+      "attrs": {
+        "label": "Turbidity Sensor (GPIO 35)"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": 230,
+      "left": 140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": -150,
+      "left": 270,
+      "attrs": {
+        "label": "Relay CH1 (GPIO 25)"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay2",
+      "top": 10,
+      "left": 270,
+      "attrs": {
+        "label": "Relay CH2 (GPIO 33)"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_servo",
+      "top": 180,
+      "left": 270,
+      "attrs": {
+        "color": "blue",
+        "label": "Simulasi Servo (D15)"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "ds18b20:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v20",
+        "h110"
+      ]
+    ],
+    [
+      "ds18b20:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v30",
+        "h100"
+      ]
+    ],
+    [
+      "ds18b20:DQ",
+      "esp:D4",
+      "gold",
+      [
+        "v40",
+        "h90"
+      ]
+    ],
+    [
+      "r_pullup:1",
+      "ds18b20:DQ",
+      "gold",
+      [
+        "v-10"
+      ]
+    ],
+    [
+      "r_pullup:2",
+      "esp:3V3",
+      "red",
+      [
+        "h60"
+      ]
+    ],
+    [
+      "ultrasonic:VCC",
+      "esp:VIN",
+      "red",
+      [
+        "v30",
+        "h-40"
+      ]
+    ],
+    [
+      "ultrasonic:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v20",
+        "h-20"
+      ]
+    ],
+    [
+      "ultrasonic:TRIG",
+      "esp:D5",
+      "cyan",
+      [
+        "v25",
+        "h-10"
+      ]
+    ],
+    [
+      "ultrasonic:ECHO",
+      "esp:D18",
+      "lime",
+      [
+        "v35",
+        "h0"
+      ]
+    ],
+    [
+      "tds_sim:VCC",
+      "esp:D26",
+      "orange",
+      [
+        "v-20",
+        "h110"
+      ]
+    ],
+    [
+      "tds_sim:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v-10",
+        "h100"
+      ]
+    ],
+    [
+      "tds_sim:SIG",
+      "esp:D34",
+      "green",
+      [
+        "v-30",
+        "h90"
+      ]
+    ],
+    [
+      "turbidity_sim:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v-40",
+        "h130"
+      ]
+    ],
+    [
+      "turbidity_sim:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v-10",
+        "h40"
+      ]
+    ],
+    [
+      "turbidity_sim:SIG",
+      "esp:D35",
+      "purple",
+      [
+        "v-30",
+        "h20"
+      ]
+    ],
+    [
+      "servo:V+",
+      "esp:VIN",
+      "red",
+      [
+        "h-40",
+        "v-40"
+      ]
+    ],
+    [
+      "servo:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "h-50",
+        "v-30"
+      ]
+    ],
+    [
+      "servo:PWM",
+      "esp:D13",
+      "orange",
+      [
+        "h-60",
+        "v-20"
+      ]
+    ],
+    [
+      "relay1:VCC",
+      "esp:VIN",
+      "red",
+      [
+        "h-30",
+        "v120"
+      ]
+    ],
+    [
+      "relay1:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "h-40",
+        "v130"
+      ]
+    ],
+    [
+      "relay1:IN",
+      "esp:D25",
+      "blue",
+      [
+        "h-50",
+        "v140"
+      ]
+    ],
+    [
+      "relay2:VCC",
+      "esp:VIN",
+      "red",
+      [
+        "h-30",
+        "v20"
+      ]
+    ],
+    [
+      "relay2:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "h-40",
+        "v30"
+      ]
+    ],
+    [
+      "relay2:IN",
+      "esp:D33",
+      "violet",
+      [
+        "h-50",
+        "v40"
+      ]
+    ],
+    [
+      "btn_servo:1.l",
+      "esp:D15",
+      "blue",
+      [
+        "h-30",
+        "v-40"
+      ]
+    ],
+    [
+      "btn_servo:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "h-40",
+        "v-50"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

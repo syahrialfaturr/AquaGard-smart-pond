@@ -42,3 +42,13 @@ example
 # generated native folders
 /ios
 /android
+
+# local setup & wiring notes
+INSTRUCTIONS.txt
+SETUP_AND_TESTING.txt
+WIRING_STEP_BY_STEP.txt
+
+# firmware build & OS junk
+.pio/
+*.log
+Thumbs.db

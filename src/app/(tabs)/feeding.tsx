@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   CalendarClock,
   CheckCircle2,
@@ -18,7 +17,7 @@ import { ManualFeedModal } from '@/components/feeding/ManualFeedModal';
 import { ScheduleCard } from '@/components/feeding/ScheduleCard';
 import { ScheduleFormModal } from '@/components/feeding/ScheduleFormModal';
 import { Palette, StatusColors } from '@/constants/colors';
-import { CardShadow, ElevatedShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
+import { ElevatedShadow, FontFamily, Radii, Spacing } from '@/constants/theme';
 import { useAquaGuardContext } from '@/context/AquaGuardContext';
 import { useFeeding } from '@/hooks/useFeeding';
 import { useWaterQuality } from '@/hooks/useWaterQuality';
@@ -32,7 +31,7 @@ const PORTION_LABELS: Record<PortionSize, string> = {
 };
 
 export default function FeedingControlScreen() {
-  const { setInterlockEnabled, deviceConfig } = useAquaGuardContext();
+  const { setInterlockEnabled, deviceConfig, testServoMotor } = useAquaGuardContext();
   const { snapshot } = useWaterQuality('24h');
   const {
     interlockStatus,
@@ -195,16 +194,9 @@ export default function FeedingControlScreen() {
       </View>
 
       {/* Manual Feeding Hero Card */}
-      <LinearGradient
-        colors={[Palette.primaryNavyDark, Palette.primaryNavy, Palette.secondaryBlue]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.manualCard}>
+      <View style={styles.manualCard}>
         <View style={styles.manualTop}>
-          <View>
-            <Text style={styles.manualEyebrow}>PAKAN MANUAL</Text>
-            <Text style={styles.manualTitle}>Tebar Pakan Seketika</Text>
-          </View>
+          <Text style={styles.manualTitle}>Tebar Pakan Seketika</Text>
           <StatusBadge
             label={blocked ? 'TERTUNDA AIR BAHAYA' : 'SIAP'}
             variant={blocked ? 'DANGER' : 'INFO'}
@@ -249,10 +241,22 @@ export default function FeedingControlScreen() {
           <Text style={styles.feedNowText}>Beri Pakan Sekarang</Text>
         </Pressable>
 
+        <Pressable
+          onPress={() => {
+            const res = testServoMotor();
+            Alert.alert(res.sent ? 'Simulasi Servo Terkirim' : 'MQTT Offline', res.message);
+          }}
+          style={({ pressed }) => [
+            styles.testServoBtn,
+            pressed && styles.pressed,
+          ]}>
+          <Text style={styles.testServoText}>Simulasi Putar Servo (Tes Alat)</Text>
+        </Pressable>
+
         <Text style={styles.hardwareNote}>
           Terhubung dengan Auto-Hold Feeding dan pencatatan riwayat Supabase
         </Text>
-      </LinearGradient>
+      </View>
 
       {/* Safety Interlock Workflow Card */}
       <View style={[styles.interlockCard, blocked && styles.interlockCardBlocked]}>
@@ -428,9 +432,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     backgroundColor: Palette.lightCyan,
     alignItems: 'center',
     justifyContent: 'center',
@@ -441,9 +445,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
     color: Palette.primaryText,
-    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
@@ -457,7 +460,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: 10,
-    ...CardShadow,
   },
   stockTop: {
     flexDirection: 'row',
@@ -490,7 +492,8 @@ const styles = StyleSheet.create({
   },
   stockValue: {
     fontSize: 22,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.semiBold,
+    fontVariant: ['tabular-nums'],
     color: Palette.primaryText,
   },
   stockBarTrack: {
@@ -507,12 +510,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
+  testServoBtn: {
+    minHeight: 42,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  testServoText: {
+    fontSize: 13,
+    fontFamily: FontFamily.semiBold,
+    color: Palette.textOnDark,
+  },
   manualCard: {
+    backgroundColor: Palette.primaryNavy,
     borderRadius: Radii.xl,
     padding: Spacing.xl,
     gap: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 184, 217, 0.28)',
     ...ElevatedShadow,
   },
   manualTop: {
@@ -599,7 +616,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.lg,
     gap: 10,
-    ...CardShadow,
   },
   interlockCardBlocked: {
     borderColor: Palette.dangerBorder,
@@ -719,7 +735,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     padding: Spacing.md,
     gap: 6,
-    ...CardShadow,
   },
   historyTop: {
     flexDirection: 'row',

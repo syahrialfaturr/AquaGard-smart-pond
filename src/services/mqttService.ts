@@ -35,7 +35,7 @@ export interface MqttConfigPayload {
 }
 
 export interface MqttCommandPayload {
-  action: 'FEED_NOW';
+  action: 'FEED_NOW' | 'TEST_SERVO';
   portion: 'SMALL' | 'MEDIUM' | 'LARGE';
 }
 
